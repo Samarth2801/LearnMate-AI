@@ -1,0 +1,19 @@
+{
+  "project": "LearnMate AI",
+  "harness_standard": "OpenAI Harness Engineering 2.0 + Cascade AGENTS.md + Karpathy LLM Wiki",
+  "features": [
+    { "id": "auth-jwt", "name": "JWT Registration & Login + User Isolation", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "auth-dev-login", "name": "1-Click Developer Demo Login (dev-only)", "status": "passing", "verified_by": "test_dev_login_seeds_demo_workspace" },
+    { "id": "auth-google", "name": "Google OAuth ID-Token Verification", "status": "configured_when_env_set", "env_required": ["GOOGLE_CLIENT_ID"] },
+    { "id": "subjects-crud", "name": "Subjects CRUD & Exam Countdown Integration", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "document-upload-rag", "name": "Multi-format Upload, Text Extraction & Vector Indexing", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "syllabus-analyzer", "name": "AI / Local Syllabus Extraction & Inline Editing", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "roadmap-engine", "name": "Dependency-Ordered Roadmap, Completion & Rescheduling", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "ai-tutor-rag", "name": "Bilingual (EN/HI) Cited RAG Tutor + Guardrail", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "quizzes-weekly-tests", "name": "Practice Quizzes, Grading & APScheduler Weekly Tests", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "weak-topics-sm2", "name": "Weak Topic Detection & SM-2 Spaced Repetition Flashcards", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "analytics-dashboard", "name": "Dashboard KPIs, Achievements & Recharts Analytics", "status": "passing", "verified_by": "test_full_learning_lifecycle" },
+    { "id": "ui-reference-design", "name": "Purple Sidebar + Lavender Shell + 16 React Pages", "status": "passing", "verified_by": "npm run build" },
+    { "id": "karpathy-llm-wiki", "name": "Compiled Markdown Wiki (wiki/) + Automated Linter", "status": "passing", "verified_by": "scripts/wiki_lint.py" }
+  ]
+}
