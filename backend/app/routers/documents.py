@@ -1,9 +1,12 @@
+import mimetypes
 from pathlib import Path
 from typing import List, Optional
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 from app.auth import get_current_user
+from app.config import settings
 from app.database import get_db
 from app.models import Subject, UploadedDocument, User
 from app.schemas import DocumentAssociateRequest, DocumentDetailOut, DocumentOut
@@ -135,7 +138,7 @@ def get_document(
 
 
 @router.get("/{doc_id}/file")
-def download_or_preview_file(
+async def download_or_preview_file(
     doc_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -145,8 +148,38 @@ def download_or_preview_file(
     ).first()
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    if doc.storage_backend == "supabase":
+        if not (settings.SUPABASE_URL and settings.SUPABASE_SERVICE_KEY):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Supabase Storage credentials are not configured.",
+            )
+        download_url = (
+            f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/"
+            f"{settings.SUPABASE_STORAGE_BUCKET}/{doc.storage_path}"
+        )
+        headers = {
+            "Authorization": f"Bearer {settings.SUPABASE_SERVICE_KEY}",
+            "apikey": settings.SUPABASE_SERVICE_KEY,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.get(download_url, headers=headers)
+                resp.raise_for_status()
+        except Exception:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Failed to retrieve file from Supabase Storage.",
+            )
+        media_type = mimetypes.guess_type(doc.original_filename)[0] or "application/octet-stream"
+        safe_name = doc.original_filename.replace('"', "")
+        return Response(
+            content=resp.content,
+            media_type=media_type,
+            headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
+        )
     if doc.storage_backend != "local":
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Remote storage file preview via direct URL.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported storage backend.")
     p = Path(doc.storage_path)
     if not p.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stored file missing on disk.")
