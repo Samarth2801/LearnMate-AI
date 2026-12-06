@@ -11,6 +11,7 @@ from app.config import settings
 from app.database import get_db
 from app.models import Notification, StudentProfile, User
 from app.schemas import AuthResponse, GoogleLoginRequest, LoginRequest, RegisterRequest, UserOut
+from app.services.demo_seed import ensure_dev_user_and_seed
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -21,7 +22,20 @@ def get_auth_providers():
         "local_enabled": True,
         "google_enabled": bool(settings.GOOGLE_CLIENT_ID),
         "google_client_id": settings.GOOGLE_CLIENT_ID or None,
+        "dev_login_enabled": settings.APP_ENV.lower() == "development",
     }
+
+
+@router.post("/dev-login", response_model=AuthResponse)
+def dev_login(db: Session = Depends(get_db)):
+    if settings.APP_ENV.lower() != "development":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Developer demo login is disabled outside development mode.",
+        )
+    user = ensure_dev_user_and_seed(db)
+    token = create_access_token(user.id, user.email)
+    return AuthResponse(access_token=token, user=UserOut.model_validate(user))
 
 
 @router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)

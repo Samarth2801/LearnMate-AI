@@ -20,6 +20,7 @@ export default function AuthPage({ initialMode = "login" }: AuthProps) {
   const [dailyHours, setDailyHours] = useState(2.5);
   const [language, setLanguage] = useState("en");
   const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [devLoginEnabled, setDevLoginEnabled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -35,10 +36,29 @@ export default function AuthPage({ initialMode = "login" }: AuthProps) {
   }, [user, navigate]);
 
   useEffect(() => {
-    apiRequest<{ google_enabled: boolean }>("/api/auth/providers")
-      .then((res) => setGoogleEnabled(res.google_enabled))
+    apiRequest<{ google_enabled: boolean; dev_login_enabled?: boolean }>("/api/auth/providers")
+      .then((res) => {
+        setGoogleEnabled(res.google_enabled);
+        setDevLoginEnabled(Boolean(res.dev_login_enabled));
+      })
       .catch(() => {});
   }, []);
+
+  const handleDevLogin = async () => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const data = await apiRequest<{ access_token: string; user: User }>("/api/auth/dev-login", {
+        method: "POST",
+      });
+      loginWithToken(data.access_token, data.user);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Developer login failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -258,6 +278,17 @@ export default function AuthPage({ initialMode = "login" }: AuthProps) {
               <span>{mode === "login" ? "Sign In" : "Create Account"}</span>
             </button>
           </form>
+
+          {devLoginEnabled && (
+            <button
+              type="button"
+              onClick={handleDevLogin}
+              disabled={submitting}
+              className="w-full mt-3 py-2.5 rounded-full border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 font-bold text-xs hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors"
+            >
+              1-Click Developer Demo Login (Sample Courses Included)
+            </button>
+          )}
 
           <p className="mt-4 text-center text-[11px] text-slate-400">
             {googleEnabled

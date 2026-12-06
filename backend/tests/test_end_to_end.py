@@ -217,3 +217,18 @@ def test_full_learning_lifecycle(api_client: TestClient):
     ana_stats = client.get("/api/analytics", headers=headers_a).json()
     assert ana_stats["summary"]["total_quizzes_taken"] == 1
     assert len(ana_stats["subject_progress"]) == 1
+
+
+def test_dev_login_seeds_demo_workspace(api_client: TestClient):
+    providers = api_client.get("/api/auth/providers").json()
+    assert providers["dev_login_enabled"] is True
+
+    res = api_client.post("/api/auth/dev-login")
+    assert res.status_code == 200, res.text
+    token = res.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    dash = api_client.get("/api/dashboard", headers=headers).json()
+    assert dash["total_subjects"] == 3
+    assert dash["uploaded_materials"] >= 1
+
