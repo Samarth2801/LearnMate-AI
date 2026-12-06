@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { apiRequest } from "../api/client";
+import { LotusLogo } from "../components/BrandMark";
 import { useAuth } from "../context/AuthContext";
 import type { User } from "../types";
 
@@ -86,192 +87,183 @@ export default function AuthPage({ initialMode = "login" }: AuthProps) {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-[#FAF9F6] dark:bg-[#09090B]">
-      {/* Left editorial panel */}
-      <div className="hidden lg:flex flex-col justify-between p-12 bg-[#F4F3EF] dark:bg-[#101013] border-r border-zinc-200 dark:border-zinc-800">
-        <Link to="/" className="flex items-center gap-2.5 w-fit">
-          <div className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-serif text-base italic font-bold">
-            L
-          </div>
-          <span className="font-bold text-[15px] tracking-[-0.02em]">LearnMate</span>
-        </Link>
-
-        <div className="max-w-md">
-          <h2 className="text-4xl font-bold tracking-[-0.03em] leading-tight">
-            Study with structure,{" "}
-            <span className="font-serif italic font-normal text-blue-600 dark:text-blue-400">not guesswork.</span>
-          </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-4 leading-relaxed">
-            Your uploaded notes, syllabus breakdown, roadmap tasks, quizzes, and flashcards stay private to your
-            student workspace.
-          </p>
-        </div>
-
-        <div className="text-xs text-zinc-400 font-mono">LearnMate Studio · Local &amp; Cloud Ready</div>
-      </div>
-
-      {/* Right form */}
-      <div className="flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 mb-6">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to home
+    <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#0D0A1A] flex items-center justify-center p-4">
+      <div className="w-full max-w-4xl bg-white dark:bg-[#141026] rounded-[28px] shell-float p-4 grid md:grid-cols-12 gap-6">
+        {/* Left Purple Brand Card */}
+        <div className="hidden md:flex md:col-span-5 rounded-[22px] purple-gradient p-7 text-white flex-col justify-between">
+          <Link to="/" className="w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center">
+            <LotusLogo className="w-10 h-10 text-white" />
           </Link>
 
-          <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-7 shadow-sm">
-            <h1 className="text-xl font-bold tracking-tight">
-              {mode === "login" ? "Sign in to your studio" : "Create your student account"}
-            </h1>
-            <p className="text-xs text-zinc-500 mt-1 mb-5">
-              {mode === "login" ? "Pick up right where your roadmap left off." : "Set your daily pace and target goals."}
+          <div>
+            <h2 className="text-2xl font-extrabold leading-snug">Your Syllabus. Your Pace. Your Personal AI Tutor.</h2>
+            <p className="text-xs text-white/80 mt-3 leading-relaxed">
+              Upload your notes, track exam countdowns, practice daily quizzes, and master weak topics with grounded
+              explanations.
             </p>
+          </div>
 
-            <div className="grid grid-cols-2 p-1 rounded-lg bg-[#F4F3EF] dark:bg-zinc-800 mb-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                }}
-                className={`py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  mode === "login"
-                    ? "bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-white"
-                    : "text-zinc-500"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("register");
-                  setError(null);
-                }}
-                className={`py-1.5 rounded-md text-xs font-semibold transition-all ${
-                  mode === "register"
-                    ? "bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-white"
-                    : "text-zinc-500"
-                }`}
-              >
-                Create Account
-              </button>
+          <div className="rounded-2xl bg-white/15 p-3.5 text-xs">
+            Private student workspace · Secured with JWT authentication
+          </div>
+        </div>
+
+        {/* Right Form */}
+        <div className="md:col-span-7 p-4 sm:p-6 flex flex-col justify-center">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                {mode === "login" ? "Welcome Back" : "Create Student Account"}
+              </h1>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {mode === "login" ? "Sign in to access your courses and roadmap" : "Start learning smarter today"}
+              </p>
             </div>
+            <Link to="/" className="text-xs font-semibold text-violet-600 hover:underline">
+              Home
+            </Link>
+          </div>
 
-            {error && (
-              <div className="mb-4 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-3 py-2.5 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+          <div className="grid grid-cols-2 p-1 rounded-full bg-[#F4F1FC] dark:bg-slate-800 mb-5">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+              }}
+              className={`py-2 rounded-full text-xs font-bold transition-all ${
+                mode === "login" ? "purple-btn text-white shadow-sm" : "text-slate-500"
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("register");
+                setError(null);
+              }}
+              className={`py-2 rounded-full text-xs font-bold transition-all ${
+                mode === "register" ? "purple-btn text-white shadow-sm" : "text-slate-500"
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+
+          {error && (
+            <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            {mode === "register" && (
+              <div>
+                <label className="block text-xs font-semibold mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Samarth Sharma"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-900 text-sm focus:outline-none focus:border-violet-500"
+                />
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              {mode === "register" && (
+            <div>
+              <label className="block text-xs font-semibold mb-1">Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@university.edu"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-900 text-sm focus:outline-none focus:border-violet-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-900 text-sm focus:outline-none focus:border-violet-500"
+              />
+            </div>
+
+            {mode === "register" && (
+              <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Full Name</label>
+                  <label className="block text-xs font-semibold mb-1">Level</label>
+                  <select
+                    value={educationLevel}
+                    onChange={(e) => setEducationLevel(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-900 text-xs"
+                  >
+                    <option value="school">School</option>
+                    <option value="college">College</option>
+                    <option value="university">University</option>
+                    <option value="competitive">Competitive Exam</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Daily Hours</label>
                   <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Samarth Sharma"
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
+                    type="number"
+                    min={0.5}
+                    max={14}
+                    step={0.5}
+                    value={dailyHours}
+                    onChange={(e) => setDailyHours(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 text-xs"
                   />
                 </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold mb-1">Email</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@university.edu"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold mb-1">Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
-                />
-              </div>
-
-              {mode === "register" && (
-                <div className="grid grid-cols-2 gap-3 pt-1">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Level</label>
-                    <select
-                      value={educationLevel}
-                      onChange={(e) => setEducationLevel(e.target.value)}
-                      className="w-full px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
-                    >
-                      <option value="school">School</option>
-                      <option value="college">College</option>
-                      <option value="university">University</option>
-                      <option value="competitive">Competitive Exam</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Daily Hours</label>
-                    <input
-                      type="number"
-                      min={0.5}
-                      max={14}
-                      step={0.5}
-                      value={dailyHours}
-                      onChange={(e) => setDailyHours(Number(e.target.value))}
-                      className="w-full px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Language</label>
-                    <select
-                      value={language}
-                      onChange={(e) => setLanguage(e.target.value)}
-                      className="w-full px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
-                    >
-                      <option value="en">English</option>
-                      <option value="hi">Hindi (हिंदी)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Target Exam</label>
-                    <input
-                      type="text"
-                      value={targetExam}
-                      onChange={(e) => setTargetExam(e.target.value)}
-                      placeholder="Optional"
-                      className="w-full px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Language</label>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-900 text-xs"
+                  >
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                  </select>
                 </div>
-              )}
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Target Exam</label>
+                  <input
+                    type="text"
+                    value={targetExam}
+                    onChange={(e) => setTargetExam(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-900 text-xs"
+                  />
+                </div>
+              </div>
+            )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-semibold text-sm hover:opacity-90 disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
-              >
-                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{mode === "login" ? "Sign In" : "Create Account"}</span>
-              </button>
-            </form>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-3 rounded-full purple-btn text-white font-bold text-sm shadow-md shadow-violet-500/25 hover:opacity-95 disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+            >
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{mode === "login" ? "Sign In" : "Create Account"}</span>
+            </button>
+          </form>
 
-            <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 text-center">
-              <p className="text-[11px] text-zinc-400">
-                {googleEnabled
-                  ? "Google OAuth enabled via /api/auth/google."
-                  : "Google Sign-In is disabled until GOOGLE_CLIENT_ID is set in .env."}
-              </p>
-            </div>
-          </div>
+          <p className="mt-4 text-center text-[11px] text-slate-400">
+            {googleEnabled
+              ? "Google OAuth enabled via /api/auth/google."
+              : "Google Login disabled until GOOGLE_CLIENT_ID is set in .env."}
+          </p>
         </div>
       </div>
     </div>

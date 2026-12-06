@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BookOpen, Loader2, MessageSquarePlus, MessageSquareText, Send, Trash2 } from "lucide-react";
+import { BookOpen, Loader2, MessageSquare, MessageSquarePlus, Send, Trash2 } from "lucide-react";
 import { apiRequest } from "../api/client";
 import AiModeBanner from "../components/AiModeBanner";
 import PageHeader from "../components/PageHeader";
@@ -75,37 +75,34 @@ export default function TutorPage() {
       <AiModeBanner />
 
       <PageHeader
-        eyebrow="RAG Study Assistant"
-        title="AI Personal Tutor"
-        subtitle="Answers grounded strictly in your uploaded notes and syllabus with page citations. Supports English & हिंदी."
+        eyebrow="Personal AI Tutor"
+        title="Ask Your Study Materials"
+        subtitle="Grounded answers with source document & page citations. Supports English and हिंदी."
         action={
           <button
             onClick={() => setActiveConv(null)}
-            className="px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold flex items-center gap-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="px-4 py-2 rounded-full border border-violet-300 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center gap-1.5 hover:bg-violet-50"
           >
-            <MessageSquarePlus className="w-3.5 h-3.5" /> New Thread
+            <MessageSquarePlus className="w-3.5 h-3.5" /> New Chat
           </button>
         }
       />
 
       <div className="grid lg:grid-cols-12 gap-5">
-        {/* Threads */}
-        <div className="lg:col-span-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-3.5 h-[610px] flex flex-col">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 px-2 mb-2.5">
-            Conversations
-          </div>
-          <div className="flex-1 overflow-y-auto space-y-1">
+        <div className="lg:col-span-3 rounded-2xl bg-[#F7F5FD] dark:bg-violet-950/20 p-4 h-[590px] flex flex-col">
+          <div className="text-xs font-bold text-[#5B21B6] dark:text-violet-300 mb-3">Past Chats</div>
+          <div className="flex-1 overflow-y-auto space-y-1.5">
             {conversations.length === 0 ? (
-              <p className="text-xs text-zinc-400 px-2">No threads yet.</p>
+              <p className="text-xs text-slate-400">No conversations yet.</p>
             ) : (
               conversations.map((c) => (
                 <div
                   key={c.id}
                   onClick={() => setActiveConv(c)}
-                  className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs cursor-pointer transition-colors ${
                     activeConv?.id === c.id
-                      ? "bg-[#F4F3EF] dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold"
-                      : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50"
+                      ? "bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 font-bold shadow-sm"
+                      : "text-slate-600 dark:text-slate-400 hover:bg-white/60"
                   }`}
                 >
                   <span className="truncate">{c.title}</span>
@@ -114,7 +111,7 @@ export default function TutorPage() {
                       ev.stopPropagation();
                       deleteConv(c.id);
                     }}
-                    className="text-zinc-400 hover:text-rose-500"
+                    className="text-slate-400 hover:text-rose-500"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -124,16 +121,15 @@ export default function TutorPage() {
           </div>
         </div>
 
-        {/* Thread Canvas */}
-        <div className="lg:col-span-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col h-[610px]">
-          <div className="px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-9 rounded-2xl bg-white dark:bg-slate-900 card-float border border-slate-100 dark:border-slate-800 flex flex-col h-[590px]">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
+                className="px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-xs font-semibold"
               >
-                <option value="">All Materials</option>
+                <option value="">All Uploaded Materials</option>
                 {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -141,12 +137,12 @@ export default function TutorPage() {
                 ))}
               </select>
 
-              <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 bg-[#FAF9F6] dark:bg-zinc-800">
+              <div className="flex rounded-full p-0.5 bg-[#F4F1FC] dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => setLanguage("en")}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-                    language === "en" ? "bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-white" : "text-zinc-500"
+                  className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    language === "en" ? "purple-btn text-white" : "text-slate-500"
                   }`}
                 >
                   English
@@ -154,8 +150,8 @@ export default function TutorPage() {
                 <button
                   type="button"
                   onClick={() => setLanguage("hi")}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
-                    language === "hi" ? "bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-white" : "text-zinc-500"
+                  className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    language === "hi" ? "purple-btn text-white" : "text-slate-500"
                   }`}
                 >
                   हिंदी
@@ -163,16 +159,16 @@ export default function TutorPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {ACTION_MODES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setActionMode(m.id)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
                     actionMode === m.id
-                      ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
-                      : "bg-[#F4F3EF] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                      ? "bg-[#EDE9FE] text-[#5B21B6] dark:bg-violet-950 dark:text-violet-300"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-500"
                   }`}
                 >
                   {m.label}
@@ -184,36 +180,37 @@ export default function TutorPage() {
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
             {!activeConv || activeConv.messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto">
-                <MessageSquareText className="w-8 h-8 text-zinc-400 mb-3" />
-                <h3 className="font-bold text-sm">Ask anything from your uploaded materials</h3>
-                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
-                  Answers retrieve matching chunks from your PDFs, slides, and notes with page references—and clearly
-                  tell you if a topic isn&apos;t in your materials.
+                <div className="w-12 h-12 rounded-2xl purple-btn text-white flex items-center justify-center mb-3 shadow-md">
+                  <MessageSquare className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-sm">Ask anything from your notes &amp; syllabus</h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Every answer searches your uploaded materials first, cites page numbers, and refuses to guess if not
+                  found.
                 </p>
               </div>
             ) : (
               activeConv.messages.map((msg) => (
                 <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div
-                    className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
+                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                       msg.role === "user"
-                        ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
-                        : "bg-[#F4F3EF] dark:bg-zinc-800/80 text-zinc-800 dark:text-zinc-100 border border-zinc-200/70 dark:border-zinc-700/60"
+                        ? "purple-btn text-white shadow-sm"
+                        : "bg-[#F7F5FD] dark:bg-slate-800 text-slate-800 dark:text-slate-100"
                     }`}
                   >
                     <div className="whitespace-pre-wrap">{msg.content}</div>
                     {msg.role === "assistant" && msg.citations && msg.citations.length > 0 && (
-                      <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-700 space-y-1.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+                      <div className="mt-3 pt-2.5 border-t border-violet-200/70 dark:border-slate-700 space-y-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300 flex items-center gap-1">
                           <BookOpen className="w-3 h-3" /> Sources
                         </div>
                         {msg.citations.map((c, idx) => (
-                          <div key={idx} className="text-[11px] text-zinc-600 dark:text-zinc-300">
-                            <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
-                              [{c.filename}
-                              {c.page_number ? ` · p.${c.page_number}` : ""}]
-                            </span>{" "}
-                            {c.excerpt.slice(0, 120)}...
+                          <div key={idx} className="text-[11px] text-slate-600 dark:text-slate-300">
+                            <strong className="text-violet-700 dark:text-violet-300">
+                              {c.filename} {c.page_number ? `(Page ${c.page_number})` : ""}
+                            </strong>{" "}
+                            — {c.excerpt.slice(0, 120)}...
                           </div>
                         ))}
                       </div>
@@ -226,21 +223,21 @@ export default function TutorPage() {
 
           {error && <div className="px-5 py-2 text-xs text-rose-600">{error}</div>}
 
-          <form onSubmit={handleSend} className="p-3.5 border-t border-zinc-200/80 dark:border-zinc-800 flex gap-2">
+          <form onSubmit={handleSend} className="p-4 border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={
                 language === "hi"
-                  ? "अपने नोट्स से कोई प्रश्न पूछें..."
+                  ? "अपने नोट्स से कोई भी प्रश्न पूछें..."
                   : "Ask a question from your uploaded study materials..."
               }
-              className="flex-1 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/30"
+              className="flex-1 px-4 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm focus:outline-none focus:border-violet-500"
             />
             <button
               type="submit"
               disabled={sending || !question.trim()}
-              className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-semibold text-xs disabled:opacity-50 flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-full purple-btn text-white font-bold text-xs disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
             >
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               <span>Ask</span>

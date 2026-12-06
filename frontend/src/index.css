@@ -2,15 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-}
-
 @layer utilities {
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  .card-float {
+    box-shadow: 0 10px 30px -10px rgba(91, 33, 182, 0.12);
+  }
+  .shell-float {
+    box-shadow: 0 24px 60px -18px rgba(91, 33, 182, 0.16);
+  }
+  .purple-gradient {
+    background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 48%, #5b21b6 100%);
+  }
+  .purple-btn {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
   }
   .perspective-1000 {
     perspective: 1000px;
@@ -31,9 +37,9 @@
   height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.28);
+  background: rgba(124, 58, 237, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.45);
+  background: rgba(124, 58, 237, 0.45);
 }

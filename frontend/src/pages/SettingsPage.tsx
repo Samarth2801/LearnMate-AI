@@ -40,34 +40,30 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <PageHeader
-        eyebrow="Preferences"
-        title="Settings & Integrations"
-        subtitle="Appearance, weekly test schedule, and live AI / storage diagnostics."
-      />
+      <PageHeader eyebrow="Preferences" title="Settings & Diagnostics" subtitle="Theme, weekly test schedule, and AI provider status." />
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 flex items-center justify-between">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 card-float flex items-center justify-between">
         <div>
           <h2 className="font-bold text-sm">Appearance</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">Warm paper light mode or obsidian dark mode.</p>
+          <p className="text-xs text-slate-500 mt-0.5">Switch between lavender light and dark mode.</p>
         </div>
         <button
           onClick={toggleTheme}
-          className="px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold flex items-center gap-2 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+          className="px-4 py-2 rounded-full border border-violet-300 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center gap-2 hover:bg-violet-50"
         >
           {theme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
           <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
         </button>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 card-float space-y-4">
         <h2 className="font-bold text-sm">Weekly Assessment Schedule</h2>
         <label className="flex items-center gap-2 text-xs cursor-pointer">
           <input
             type="checkbox"
             checked={weeklyEnabled}
             onChange={(e) => setWeeklyEnabled(e.target.checked)}
-            className="accent-blue-600"
+            className="accent-violet-600"
           />
           <span>Automatically generate a weekly test from topics studied during the week</span>
         </label>
@@ -78,7 +74,7 @@ export default function SettingsPage() {
             <select
               value={weeklyDay}
               onChange={(e) => setWeeklyDay(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             >
               {DAYS.map((d, i) => (
                 <option key={d} value={i}>
@@ -95,54 +91,51 @@ export default function SettingsPage() {
               max={23}
               value={weeklyHour}
               onChange={(e) => setWeeklyHour(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             />
           </div>
         </div>
 
         <div className="flex items-center justify-between pt-1">
           {saved ? (
-            <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+            <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
               <CheckCircle2 className="w-4 h-4" /> Preferences saved
             </span>
           ) : (
             <span />
           )}
-          <button
-            onClick={saveSchedule}
-            className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold"
-          >
+          <button onClick={saveSchedule} className="px-5 py-2 rounded-full purple-btn text-white text-xs font-bold shadow-sm">
             Save Schedule
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
-        <h2 className="font-bold text-sm flex items-center gap-2">
-          <Server className="w-4 h-4 text-zinc-500" /> System Diagnostics
+      <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 card-float space-y-3">
+        <h2 className="font-bold text-sm flex items-center gap-2 text-[#5B21B6] dark:text-violet-300">
+          <Server className="w-4 h-4" /> System Diagnostics
         </h2>
         <div className="grid sm:grid-cols-2 gap-3 text-xs">
-          <div className="rounded-lg bg-[#FAF9F6] dark:bg-zinc-800/60 p-3 border border-zinc-200/70 dark:border-zinc-700/50">
-            <div className="text-zinc-500">AI Provider</div>
-            <div className="font-semibold font-mono mt-0.5">
+          <div className="rounded-xl bg-[#FAF9FE] dark:bg-slate-800/60 p-3">
+            <div className="text-slate-400">AI Provider</div>
+            <div className="font-bold font-mono mt-0.5">
               {systemStatus?.ai_configured ? `${systemStatus.provider} (${systemStatus.model})` : "Local Extractive Mode"}
             </div>
           </div>
-          <div className="rounded-lg bg-[#FAF9F6] dark:bg-zinc-800/60 p-3 border border-zinc-200/70 dark:border-zinc-700/50">
-            <div className="text-zinc-500">Google OAuth</div>
-            <div className="font-semibold font-mono mt-0.5">
+          <div className="rounded-xl bg-[#FAF9FE] dark:bg-slate-800/60 p-3">
+            <div className="text-slate-400">Google OAuth</div>
+            <div className="font-bold font-mono mt-0.5">
               {systemStatus?.google_oauth_configured ? "Configured" : "Unconfigured (GOOGLE_CLIENT_ID)"}
             </div>
           </div>
-          <div className="rounded-lg bg-[#FAF9F6] dark:bg-zinc-800/60 p-3 border border-zinc-200/70 dark:border-zinc-700/50">
-            <div className="text-zinc-500">Image OCR</div>
-            <div className="font-semibold font-mono mt-0.5">
+          <div className="rounded-xl bg-[#FAF9FE] dark:bg-slate-800/60 p-3">
+            <div className="text-slate-400">Image OCR</div>
+            <div className="font-bold font-mono mt-0.5">
               {systemStatus?.ocr_available ? "Available" : "Needs Vision key or TESSERACT_CMD"}
             </div>
           </div>
-          <div className="rounded-lg bg-[#FAF9F6] dark:bg-zinc-800/60 p-3 border border-zinc-200/70 dark:border-zinc-700/50">
-            <div className="text-zinc-500">Storage</div>
-            <div className="font-semibold font-mono mt-0.5">
+          <div className="rounded-xl bg-[#FAF9FE] dark:bg-slate-800/60 p-3">
+            <div className="text-slate-400">Storage</div>
+            <div className="font-bold font-mono mt-0.5">
               {systemStatus?.supabase_storage_configured ? "Supabase Storage" : "Local Disk (./uploads)"}
             </div>
           </div>

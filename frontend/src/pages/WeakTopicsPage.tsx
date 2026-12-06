@@ -82,45 +82,38 @@ export default function WeakTopicsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Diagnostics"
+        eyebrow="Remediation"
         title="Weak Topics & Improvement Plans"
-        subtitle="Automatically flags low-accuracy topics and repeated mistakes with tailored revision steps."
+        subtitle="Detects low-accuracy topics and repeated mistakes with custom revision notes and retests."
       />
 
       {loading ? (
-        <div className="py-16 flex justify-center text-zinc-500">
-          <Loader2 className="w-5 h-5 animate-spin" />
+        <div className="py-16 flex justify-center text-violet-600">
+          <Loader2 className="w-6 h-6 animate-spin" />
         </div>
       ) : topics.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-10 text-center text-xs text-zinc-500">
-          No topic performance recorded yet. Complete a quiz to detect strengths and weak areas.
+        <div className="rounded-3xl bg-[#F7F5FD] dark:bg-violet-950/20 p-10 text-center text-xs text-slate-500">
+          No topic performance recorded yet. Take a quiz to analyze your weak areas.
         </div>
       ) : (
         <div className="space-y-4">
           {topics.map((w) => (
-            <div
-              key={w.id}
-              className={`rounded-xl bg-white dark:bg-zinc-900 border p-5 ${
-                w.is_weak ? "border-rose-200 dark:border-rose-900/60" : "border-zinc-200 dark:border-zinc-800"
-              }`}
-            >
+            <div key={w.id} className="rounded-2xl bg-white dark:bg-slate-900 p-5 card-float">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase flex items-center gap-1 ${
-                        w.is_weak
-                          ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                          : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase flex items-center gap-1 ${
+                        w.is_weak ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       <AlertCircle className="w-3 h-3" />
                       {w.is_weak ? "Needs Revision" : "On Track"}
                     </span>
-                    <span className="text-xs text-zinc-500">{w.subject_name}</span>
+                    <span className="text-xs text-violet-600 font-semibold">{w.subject_name}</span>
                   </div>
                   <h3 className="font-bold text-base mt-1.5">{w.topic_title}</h3>
-                  <div className="text-xs text-zinc-500 mt-1 flex flex-wrap gap-4 tabular font-mono">
+                  <div className="text-xs text-slate-500 mt-1 flex flex-wrap gap-4 tabular">
                     <span>Accuracy: {w.accuracy_percent}%</span>
                     <span>
                       {w.correct_count}/{w.attempts_count} correct
@@ -134,21 +127,21 @@ export default function WeakTopicsPage() {
                   <button
                     onClick={() => startRetest(w)}
                     disabled={busyId === w.topic_id}
-                    className="px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full purple-btn text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Retest
                   </button>
                   <button
                     onClick={() => generateRevisionCards(w)}
                     disabled={busyId === w.topic_id}
-                    className="px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                    className="px-4 py-2 rounded-full border border-violet-200 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center gap-1.5 hover:bg-violet-50"
                   >
                     <Layers className="w-3.5 h-3.5" /> Flashcards
                   </button>
                   <button
                     onClick={() => refreshPlan(w)}
                     disabled={busyId === w.topic_id}
-                    className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                    className="p-2 rounded-full border border-slate-200 hover:bg-slate-50"
                     title="Refresh plan"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -157,12 +150,12 @@ export default function WeakTopicsPage() {
               </div>
 
               {w.improvement_plan && (
-                <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 grid md:grid-cols-2 gap-4 text-xs">
+                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid md:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <div className="font-bold text-zinc-700 dark:text-zinc-200 mb-1">Revision Summary</div>
-                    <p className="text-zinc-500 leading-relaxed">{w.improvement_plan.revision_summary}</p>
+                    <div className="font-bold text-slate-700 dark:text-slate-200 mb-1">Revision Summary</div>
+                    <p className="text-slate-500 leading-relaxed">{w.improvement_plan.revision_summary}</p>
                     {w.improvement_plan.action_steps && w.improvement_plan.action_steps.length > 0 && (
-                      <ul className="mt-2 list-disc list-inside text-zinc-500 space-y-0.5">
+                      <ul className="mt-2 list-disc list-inside text-slate-500 space-y-0.5">
                         {w.improvement_plan.action_steps.map((s, idx) => (
                           <li key={idx}>{s}</li>
                         ))}
@@ -170,22 +163,22 @@ export default function WeakTopicsPage() {
                     )}
                   </div>
                   <div>
-                    <div className="font-bold text-zinc-700 dark:text-zinc-200 mb-1 flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5 text-blue-600" /> Recommended Notes
+                    <div className="font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1">
+                      <BookOpen className="w-3.5 h-3.5 text-violet-600" /> Recommended Notes
                     </div>
                     {w.improvement_plan.recommended_notes && w.improvement_plan.recommended_notes.length > 0 ? (
                       <div className="space-y-1.5">
                         {w.improvement_plan.recommended_notes.map((rn, idx) => (
-                          <div key={idx} className="rounded-lg bg-[#FAF9F6] dark:bg-zinc-800/70 p-2.5">
-                            <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
-                              {rn.filename} {rn.page_number ? `(p.${rn.page_number})` : ""}
+                          <div key={idx} className="rounded-xl bg-[#FAF9FE] dark:bg-slate-800/70 p-2.5">
+                            <span className="font-semibold text-violet-700">
+                              {rn.filename} {rn.page_number ? `(Page ${rn.page_number})` : ""}
                             </span>
-                            <p className="text-zinc-500 mt-0.5 line-clamp-2">{rn.excerpt}</p>
+                            <p className="text-slate-500 mt-0.5 line-clamp-2">{rn.excerpt}</p>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-zinc-400">Upload subject notes to link exact page excerpts.</p>
+                      <p className="text-slate-400">Upload subject notes to link exact page excerpts.</p>
                     )}
                   </div>
                 </div>

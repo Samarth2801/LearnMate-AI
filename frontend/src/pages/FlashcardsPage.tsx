@@ -82,21 +82,21 @@ export default function FlashcardsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Active Recall"
-        title="Flashcards"
-        subtitle="Auto-generated from your uploaded notes and scheduled via SM-2 spaced repetition."
+        eyebrow="Revision"
+        title="Flashcards & Spaced Repetition"
+        subtitle="Auto-generated from your notes with SM-2 Easy / Medium / Difficult scheduling."
         action={
           <>
             <button
               onClick={() => setShowAdd((v) => !v)}
-              className="px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold flex items-center gap-1"
+              className="px-4 py-2 rounded-full border border-violet-300 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> New Card
             </button>
             <button
               onClick={handleGenerate}
               disabled={generating}
-              className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full purple-btn text-white text-xs font-bold flex items-center gap-1.5 shadow-md"
             >
               {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
               <span>Generate from Notes</span>
@@ -106,19 +106,19 @@ export default function FlashcardsPage() {
       />
 
       {error && (
-        <div className="mb-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700">
+        <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700">
           {error}
         </div>
       )}
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-[#F7F5FD] dark:bg-violet-950/20 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <select
             value={subjectId}
             onChange={(e) => setSubjectId(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
+            className="px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
           >
-            <option value="">All Subjects</option>
+            <option value="">All Courses</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -126,12 +126,12 @@ export default function FlashcardsPage() {
             ))}
           </select>
 
-          <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+          <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
             <input
               type="checkbox"
               checked={dueOnly}
               onChange={(e) => setDueOnly(e.target.checked)}
-              className="accent-blue-600"
+              className="accent-violet-600"
             />
             <span>Due only</span>
           </label>
@@ -144,7 +144,7 @@ export default function FlashcardsPage() {
               setStudyIndex(0);
               setFlipped(false);
             }}
-            className="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+            className="px-4 py-2 rounded-full purple-btn text-white text-xs font-bold shadow-sm"
           >
             {studyMode ? "Grid View" : `Study Mode (${cards.length})`}
           </button>
@@ -152,17 +152,14 @@ export default function FlashcardsPage() {
       </div>
 
       {showAdd && (
-        <form
-          onSubmit={handleCreate}
-          className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 mb-6 space-y-3"
-        >
+        <form onSubmit={handleCreate} className="rounded-2xl bg-white dark:bg-slate-900 p-5 card-float mb-6 space-y-3">
           <div className="font-bold text-sm">New Flashcard</div>
           <input
             required
             value={front}
             onChange={(e) => setFront(e.target.value)}
             placeholder="Front (Question / Concept)"
-            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
           />
           <textarea
             required
@@ -170,27 +167,24 @@ export default function FlashcardsPage() {
             value={back}
             onChange={(e) => setBack(e.target.value)}
             placeholder="Back (Answer)"
-            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
           />
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold"
-          >
+          <button type="submit" className="px-5 py-2 rounded-full purple-btn text-white text-xs font-bold">
             Save Card
           </button>
         </form>
       )}
 
       {cards.length === 0 ? (
-        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-12 text-center">
-          <Layers className="w-8 h-8 text-zinc-400 mx-auto mb-3" />
-          <p className="text-xs text-zinc-500">
-            No flashcards yet. Click <strong>Generate from Notes</strong> or create one manually.
+        <div className="rounded-2xl bg-white dark:bg-slate-900 p-12 card-float text-center">
+          <Layers className="w-9 h-9 text-violet-500 mx-auto mb-3" />
+          <p className="text-xs text-slate-400">
+            No flashcards yet. Click <strong>Generate from Notes</strong> or add one manually.
           </p>
         </div>
       ) : studyMode && activeCard ? (
         <div className="max-w-xl mx-auto">
-          <div className="text-center font-mono text-xs text-zinc-400 mb-3 tabular">
+          <div className="text-center font-mono text-xs text-slate-400 mb-3 tabular">
             Card {studyIndex + 1} / {cards.length} · Interval {activeCard.interval_days}d · Reviewed{" "}
             {activeCard.review_count}x
           </div>
@@ -202,16 +196,14 @@ export default function FlashcardsPage() {
                 flipped ? "rotate-y-180" : ""
               }`}
             >
-              <div className="absolute inset-0 backface-hidden rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-8 flex flex-col items-center justify-center text-center shadow-sm">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400 mb-3 flex items-center gap-1">
+              <div className="absolute inset-0 backface-hidden rounded-3xl bg-white dark:bg-slate-900 border-2 border-violet-200 dark:border-violet-800 p-8 flex flex-col items-center justify-center text-center card-float">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-violet-600 mb-3 flex items-center gap-1 font-bold">
                   <RotateCw className="w-3 h-3" /> Front · Click to flip
                 </div>
-                <p className="text-base sm:text-lg font-semibold leading-relaxed">{activeCard.front_question}</p>
+                <p className="text-base sm:text-lg font-bold leading-relaxed">{activeCard.front_question}</p>
               </div>
-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-[#F4F3EF] dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 p-8 flex flex-col items-center justify-center text-center shadow-sm">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">
-                  Answer
-                </div>
+              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl purple-gradient text-white p-8 flex flex-col items-center justify-center text-center shadow-xl">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-white/75 mb-3 font-bold">Answer</div>
                 <p className="text-sm sm:text-base font-medium leading-relaxed">{activeCard.back_answer}</p>
               </div>
             </div>
@@ -220,19 +212,19 @@ export default function FlashcardsPage() {
           <div className="mt-5 grid grid-cols-3 gap-3">
             <button
               onClick={() => rateCard(activeCard, "difficult")}
-              className="py-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 font-semibold text-xs border border-rose-200 dark:border-rose-800"
+              className="py-2.5 rounded-full bg-rose-50 text-rose-700 font-bold text-xs border border-rose-200"
             >
               Difficult (1d)
             </button>
             <button
               onClick={() => rateCard(activeCard, "medium")}
-              className="py-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold text-xs border border-amber-200 dark:border-amber-800"
+              className="py-2.5 rounded-full bg-amber-50 text-amber-700 font-bold text-xs border border-amber-200"
             >
               Medium
             </button>
             <button
               onClick={() => rateCard(activeCard, "easy")}
-              className="py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold text-xs border border-emerald-200 dark:border-emerald-800"
+              className="py-2.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-200"
             >
               Easy (Boost)
             </button>
@@ -241,29 +233,22 @@ export default function FlashcardsPage() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {cards.map((c) => (
-            <div
-              key={c.id}
-              className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col justify-between"
-            >
+            <div key={c.id} className="rounded-2xl bg-white dark:bg-slate-900 p-5 card-float flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-mono px-1.5 py-0.5 rounded bg-[#F4F3EF] dark:bg-zinc-800 text-[10px] font-bold uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-bold uppercase">
                     {c.difficulty_rating}
                   </span>
-                  <button
-                    onClick={() => deleteCard(c.id)}
-                    className="text-zinc-400 hover:text-rose-600"
-                    title="Delete card"
-                  >
+                  <button onClick={() => deleteCard(c.id)} className="text-slate-400 hover:text-rose-600">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <div className="font-semibold text-sm">{c.front_question}</div>
-                <div className="text-xs text-zinc-500 mt-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <div className="font-bold text-sm">{c.front_question}</div>
+                <div className="text-xs text-slate-500 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                   {c.back_answer}
                 </div>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between font-mono text-[10px] text-zinc-400 tabular">
+              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 tabular">
                 <span>Reviewed {c.review_count}x</span>
                 <span>Due {new Date(c.next_review_at).toLocaleDateString()}</span>
               </div>

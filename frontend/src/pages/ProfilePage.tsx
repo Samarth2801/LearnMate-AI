@@ -60,16 +60,9 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader
-        eyebrow="Account"
-        title="Student Profile"
-        subtitle="Manage your academic profile, daily study targets, and preferred tutor language."
-      />
+      <PageHeader eyebrow="Account" title="Student Profile" subtitle="Manage academic details, daily goals, and tutor language." />
 
-      <form
-        onSubmit={handleSave}
-        className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 space-y-4"
-      >
+      <form onSubmit={handleSave} className="rounded-2xl bg-white dark:bg-slate-900 p-6 card-float space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold mb-1">Full Name</label>
@@ -77,7 +70,7 @@ export default function ProfilePage() {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             />
           </div>
           <div>
@@ -85,7 +78,7 @@ export default function ProfilePage() {
             <input
               disabled
               value={user?.email || ""}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800/50 text-sm text-zinc-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/50 text-sm text-slate-400"
             />
           </div>
           <div>
@@ -93,7 +86,7 @@ export default function ProfilePage() {
             <select
               value={educationLevel}
               onChange={(e) => setEducationLevel(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             >
               <option value="school">School Student</option>
               <option value="college">College Student</option>
@@ -107,7 +100,7 @@ export default function ProfilePage() {
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="Optional"
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             />
           </div>
           <div>
@@ -116,11 +109,11 @@ export default function ProfilePage() {
               value={targetExam}
               onChange={(e) => setTargetExam(e.target.value)}
               placeholder="e.g. Semester Finals / GATE / JEE"
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Daily Study Goal (Hours)</label>
+            <label className="block text-xs font-semibold mb-1">Daily Study Hours</label>
             <input
               type="number"
               min={0.5}
@@ -128,7 +121,7 @@ export default function ProfilePage() {
               step={0.5}
               value={dailyHours}
               onChange={(e) => setDailyHours(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             />
           </div>
           <div>
@@ -136,7 +129,7 @@ export default function ProfilePage() {
             <select
               value={knowledgeLevel}
               onChange={(e) => setKnowledgeLevel(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             >
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -144,11 +137,11 @@ export default function ProfilePage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Preferred Tutor Language</label>
+            <label className="block text-xs font-semibold mb-1">Tutor Language</label>
             <select
               value={preferredLanguage}
               onChange={(e) => setPreferredLanguage(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
             >
               <option value="en">English</option>
               <option value="hi">Hindi (हिंदी)</option>
@@ -157,19 +150,18 @@ export default function ProfilePage() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold mb-1">Learning Goals / Bio</label>
+          <label className="block text-xs font-semibold mb-1">Goals / Bio</label>
           <textarea
             rows={3}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="Your goals this semester..."
-            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9FE] dark:bg-slate-800 text-sm"
           />
         </div>
 
         <div className="flex items-center justify-between pt-2">
           {saved ? (
-            <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+            <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
               <CheckCircle2 className="w-4 h-4" /> Profile updated
             </span>
           ) : (
@@ -178,7 +170,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-2"
+            className="px-5 py-2.5 rounded-full purple-btn text-white text-xs font-bold flex items-center gap-2 shadow-md"
           >
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>Save Profile</span>

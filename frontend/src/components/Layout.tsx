@@ -2,21 +2,19 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
-  BarChart2,
+  BarChart3,
   Bell,
-  BookMarked,
-  CalendarCheck,
-  CheckSquare,
-  Command,
-  FileSpreadsheet,
-  Flame,
-  FolderOpen,
+  BookOpen,
+  Calendar,
+  CalendarCheck2,
+  ClipboardCheck,
+  FileText,
+  FolderUp,
+  Home,
   Layers,
-  LayoutGrid,
   LogOut,
-  Map,
   Menu,
-  MessageSquareText,
+  MessageSquare,
   Moon,
   Search,
   Settings,
@@ -28,78 +26,90 @@ import {
 import { apiRequest } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-import type { NotificationItem } from "../types";
+import type { NotificationItem, StudyDocument, Subject } from "../types";
+import { BookStackGraphic, LotusLogo } from "./BrandMark";
 
-const NAV_GROUPS = [
-  {
-    label: "Study",
-    items: [
-      { to: "/dashboard", label: "Overview", icon: LayoutGrid },
-      { to: "/subjects", label: "Subjects", icon: BookMarked },
-      { to: "/materials", label: "Library", icon: FolderOpen },
-      { to: "/syllabus", label: "Syllabus", icon: FileSpreadsheet },
-      { to: "/roadmap", label: "Roadmap", icon: Map },
-      { to: "/tutor", label: "AI Tutor", icon: MessageSquareText },
-    ],
-  },
-  {
-    label: "Practice",
-    items: [
-      { to: "/practice", label: "Daily Practice", icon: CheckSquare },
-      { to: "/tests", label: "Weekly Tests", icon: CalendarCheck },
-      { to: "/results", label: "Results", icon: Trophy },
-      { to: "/weak-topics", label: "Weak Areas", icon: AlertCircle },
-      { to: "/flashcards", label: "Flashcards", icon: Layers },
-    ],
-  },
-  {
-    label: "Insights",
-    items: [
-      { to: "/analytics", label: "Analytics", icon: BarChart2 },
-      { to: "/profile", label: "Profile", icon: UserIcon },
-      { to: "/settings", label: "Settings", icon: Settings },
-    ],
-  },
+const NAV_ITEMS = [
+  { to: "/dashboard", label: "Home", icon: Home },
+  { to: "/subjects", label: "Courses", icon: BookOpen },
+  { to: "/materials", label: "Materials", icon: FolderUp },
+  { to: "/syllabus", label: "Syllabus", icon: FileText },
+  { to: "/roadmap", label: "Schedule", icon: Calendar },
+  { to: "/tutor", label: "AI Tutor", icon: MessageSquare },
+  { to: "/tests", label: "Exam", icon: CalendarCheck2 },
+  { to: "/practice", label: "Practice", icon: ClipboardCheck },
+  { to: "/results", label: "Results", icon: Trophy },
+  { to: "/weak-topics", label: "Weak Topics", icon: AlertCircle },
+  { to: "/flashcards", label: "Flashcards", icon: Layers },
+  { to: "/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
-const ALL_PAGES = NAV_GROUPS.flatMap((g) => g.items);
-
 export default function Layout() {
-  const { user, systemStatus, logout } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [cmdOpen, setCmdOpen] = useState(false);
-  const [cmdQuery, setCmdQuery] = useState("");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [docs, setDocs] = useState<StudyDocument[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    apiRequest<NotificationItem[]>("/api/notifications")
-      .then(setNotifications)
-      .catch(() => {});
+    apiRequest<NotificationItem[]>("/api/notifications").then(setNotifications).catch(() => {});
+    apiRequest<Subject[]>("/api/subjects").then(setSubjects).catch(() => {});
+    apiRequest<StudyDocument[]>("/api/documents").then(setDocs).catch(() => {});
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCmdOpen((v) => !v);
-        setCmdQuery("");
-      } else if (e.key === "Escape") {
-        setCmdOpen(false);
-        setNotifOpen(false);
-      }
+    const t = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Compute nearest upcoming exam from user's subjects
+  const nextExam = useMemo(() => {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const upcoming = subjects
+      .filter((s) => s.exam_date)
+      .map((s) => ({ subject: s, target: new Date(`${s.exam_date}T09:00:00`) }))
+      .filter((x) => x.target.getTime() > nowMs)
+      .sort((a, b) => a.target.getTime() - b.target.getTime());
+    return upcoming[0] || null;
+  }, [subjects, nowMs]);
+
+  const countdown = useMemo(() => {
+    if (!nextExam) return { d: "00", h: "00", m: "00" };
+    const diff = Math.max(0, nextExam.target.getTime() - nowMs);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    return {
+      d: String(Math.min(days, 99)).padStart(2, "0"),
+      h: String(hours).padStart(2, "0"),
+      m: String(mins).padStart(2, "0"),
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [nextExam, nowMs]);
 
-  const filteredPages = useMemo(() => {
-    const q = cmdQuery.trim().toLowerCase();
-    if (!q) return ALL_PAGES;
-    return ALL_PAGES.filter((p) => p.label.toLowerCase().includes(q));
-  }, [cmdQuery]);
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const results: { label: string; sub: string; to: string }[] = [];
+    NAV_ITEMS.filter((n) => n.label.toLowerCase().includes(q)).forEach((n) =>
+      results.push({ label: n.label, sub: "Page", to: n.to })
+    );
+    subjects
+      .filter((s) => s.name.toLowerCase().includes(q) || (s.code || "").toLowerCase().includes(q))
+      .forEach((s) => results.push({ label: s.name, sub: "Course / Subject", to: "/subjects" }));
+    docs
+      .filter((d) => d.original_filename.toLowerCase().includes(q))
+      .forEach((d) => results.push({ label: d.original_filename, sub: "Study Material", to: "/materials" }));
+    return results.slice(0, 7);
+  }, [searchQuery, subjects, docs]);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
@@ -113,254 +123,253 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#FAF9F6] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100">
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px] lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Left Workspace Rail */}
-      <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-[236px] shrink-0 bg-[#F4F3EF] dark:bg-[#101013] border-r border-zinc-200/80 dark:border-zinc-800/80 flex flex-col transition-transform duration-200 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
-      >
-        <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800/70">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-serif text-base italic font-bold">
-              L
-            </div>
-            <span className="font-bold text-[15px] tracking-[-0.02em]">LearnMate</span>
-          </Link>
-          <button
-            className="lg:hidden p-1 rounded-md hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
+    <div className="min-h-screen bg-[#F3F0FF] dark:bg-[#0D0A1A] p-0 sm:p-4 lg:p-6">
+      <div className="max-w-[1400px] mx-auto bg-white dark:bg-[#141026] sm:rounded-[28px] shell-float p-3 sm:p-4 flex gap-5 min-h-[calc(100vh-3rem)] relative">
+        {/* Mobile Overlay */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Close navigation"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+          />
+        )}
 
-        <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label}>
-              <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-500">
-                {group.label}
-              </div>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setSidebarOpen(false)}
-                      className={({ isActive }) =>
-                        `group relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors ${
-                          isActive
-                            ? "bg-white dark:bg-zinc-800/90 text-zinc-950 dark:text-white font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-zinc-200/70 dark:border-zinc-700/60"
-                            : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/40"
-                        }`
-                      }
-                    >
-                      <Icon className="w-4 h-4 shrink-0 opacity-75 group-hover:opacity-100" />
-                      <span>{item.label}</span>
-                    </NavLink>
-                  );
-                })}
-              </div>
+        {/* Purple Gradient Sidebar */}
+        <aside
+          className={`fixed lg:static inset-y-3 left-3 z-40 w-[225px] shrink-0 rounded-[24px] purple-gradient p-4 flex flex-col justify-between text-white shadow-xl shadow-violet-600/20 transition-transform duration-200 ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-[120%] lg:translate-x-0"
+          }`}
+        >
+          <div>
+            {/* Brand Tile */}
+            <div className="flex items-center justify-between lg:justify-center mb-6 pt-1">
+              <Link
+                to="/dashboard"
+                className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] shadow-lg shadow-black/15 border border-white/15 flex items-center justify-center hover:scale-[1.03] transition-transform"
+                title="LearnMate AI"
+              >
+                <LotusLogo className="w-12 h-12 text-white" />
+              </Link>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
+                aria-label="Close menu"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-          ))}
-        </nav>
 
-        <div className="p-2.5 border-t border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5">
-          <Link
-            to="/settings"
-            className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50"
-          >
-            <span className="flex items-center gap-2">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  systemStatus?.ai_configured ? "bg-emerald-500" : "bg-amber-500"
-                }`}
-              />
-              <span className="font-medium">
-                {systemStatus?.ai_configured ? `${systemStatus.provider}` : "Local Mode"}
-              </span>
-            </span>
-            <span className="font-mono text-[10px] text-zinc-400">
-              {systemStatus?.model ? systemStatus.model.replace("gemini-", "") : "setup"}
-            </span>
-          </Link>
-
-          <button
-            onClick={() => {
-              logout();
-              navigate("/login");
-            }}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign out</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 sm:px-6 bg-[#FAF9F6]/85 dark:bg-[#09090B]/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
-              aria-label="Open menu"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => {
-                setCmdOpen(true);
-                setCmdQuery("");
-              }}
-              className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 w-60 justify-between transition-colors"
-            >
-              <span className="flex items-center gap-2">
-                <Search className="w-3.5 h-3.5" />
-                <span>Jump to page...</span>
-              </span>
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex items-center gap-0.5">
-                <Command className="w-2.5 h-2.5" />K
-              </kbd>
-            </button>
+            {/* Nav Items */}
+            <nav className="space-y-1 max-h-[340px] overflow-y-auto pr-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setSidebarOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] transition-all ${
+                        isActive
+                          ? "text-white font-semibold bg-white/15 shadow-sm"
+                          : "text-white/65 hover:text-white hover:bg-white/10 font-medium"
+                      }`
+                    }
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium tabular">
-              <Flame className="w-3.5 h-3.5 text-amber-500" />
-              <span>{user?.profile?.current_streak ?? 0}d</span>
-            </div>
-
+          {/* Bottom Exam Countdown Card */}
+          <div className="mt-4 space-y-2.5">
             <Link
-              to="/tutor"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition-opacity"
+              to="/subjects"
+              className="block rounded-2xl bg-white text-slate-900 p-3.5 text-center shadow-lg shadow-black/15 hover:scale-[1.01] transition-transform"
             >
-              <MessageSquareText className="w-3.5 h-3.5" />
-              <span>Ask Tutor</span>
+              <div className="text-xs font-bold text-slate-800">
+                {nextExam ? "Exam Starts In" : "No Exam Date Set"}
+              </div>
+              {nextExam && (
+                <div className="text-[10px] text-violet-600 font-semibold truncate mt-0.5">
+                  {nextExam.subject.name}
+                </div>
+              )}
+
+              <div className="mt-2.5 flex items-center justify-center gap-1 font-mono tabular">
+                {[
+                  { val: countdown.d, lbl: "Days" },
+                  { val: countdown.h, lbl: "Hours" },
+                  { val: countdown.m, lbl: "Minutes" },
+                ].map((unit, idx) => (
+                  <React.Fragment key={unit.lbl}>
+                    <div className="flex flex-col items-center">
+                      <div className="flex gap-0.5">
+                        <span className="w-4 h-6 rounded-[4px] purple-btn text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                          {unit.val[0]}
+                        </span>
+                        <span className="w-4 h-6 rounded-[4px] purple-btn text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                          {unit.val[1]}
+                        </span>
+                      </div>
+                      <span className="text-[9px] text-slate-400 font-sans mt-1">{unit.lbl}</span>
+                    </div>
+                    {idx < 2 && <span className="text-violet-700 font-bold text-sm -mt-3">:</span>}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              <div className="mt-2 flex justify-center">
+                <BookStackGraphic className="w-20 h-12" />
+              </div>
             </Link>
 
-            <button
-              onClick={toggleTheme}
-              className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-600" />}
-            </button>
-
-            <div className="relative">
+            <div className="flex items-center justify-between px-2 pt-1 text-[11px] text-white/75">
+              <Link to="/profile" className="hover:text-white flex items-center gap-1">
+                <UserIcon className="w-3.5 h-3.5" /> Profile
+              </Link>
               <button
-                onClick={() => setNotifOpen((v) => !v)}
-                className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 relative"
-                aria-label="Notifications"
+                onClick={() => {
+                  logout();
+                  navigate("/login");
+                }}
+                className="hover:text-white flex items-center gap-1"
               >
-                <Bell className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center tabular">
-                    {unreadCount}
-                  </span>
+                <LogOut className="w-3.5 h-3.5" /> Sign out
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content Canvas */}
+        <div className="flex-1 flex flex-col min-w-0 py-1 pr-1">
+          {/* Top Header */}
+          <header className="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5 text-violet-700" />
+              </button>
+
+              <Link to="/profile" className="flex items-center gap-3 group">
+                <div className="w-11 h-11 rounded-full purple-btn text-white font-bold text-sm flex items-center justify-center shadow-md shadow-violet-500/20">
+                  {(user?.full_name || "S").slice(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <div className="text-[11px] text-slate-400 font-medium">Welcome</div>
+                  <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight group-hover:text-violet-700 transition-colors">
+                    {user?.full_name || "Student"}
+                  </div>
+                </div>
+              </Link>
+            </div>
+
+            {/* Search + Action Icon Buttons */}
+            <div className="flex items-center gap-2.5 flex-1 justify-end max-w-xl">
+              <div className="relative flex-1 max-w-md hidden sm:block">
+                <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm focus-within:border-violet-400">
+                  <Search className="w-4 h-4 text-slate-400" />
+                  <input
+                    value={searchQuery}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search courses, exam, materials..."
+                    className="w-full bg-transparent text-xs text-slate-700 dark:text-slate-200 focus:outline-none placeholder:text-slate-400"
+                  />
+                </div>
+                {searchFocused && searchResults.length > 0 && (
+                  <div className="absolute left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 z-50">
+                    {searchResults.map((r, i) => (
+                      <button
+                        key={i}
+                        onMouseDown={() => {
+                          navigate(r.to);
+                          setSearchQuery("");
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F7F5FD] dark:hover:bg-slate-800 flex items-center justify-between text-xs"
+                      >
+                        <span className="font-semibold truncate">{r.label}</span>
+                        <span className="text-[10px] text-violet-600 font-semibold">{r.sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={toggleTheme}
+                className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                aria-label="Toggle theme"
+              >
+                {theme === "dark" ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-slate-600" />
                 )}
               </button>
 
-              {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg p-2 z-50">
-                  <div className="font-semibold text-xs px-2.5 py-2 border-b border-zinc-100 dark:border-zinc-800 text-zinc-500 uppercase tracking-wider">
-                    Notifications
-                  </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {notifications.length === 0 ? (
-                      <div className="p-4 text-xs text-zinc-400 text-center">All caught up.</div>
-                    ) : (
-                      notifications.map((n) => (
-                        <button
-                          key={n.id}
-                          onClick={() => markRead(n)}
-                          className={`w-full text-left p-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 rounded-lg transition-colors ${
-                            !n.is_read ? "bg-blue-50/50 dark:bg-blue-950/20" : ""
-                          }`}
-                        >
-                          <div className="text-xs font-semibold">{n.title}</div>
-                          <div className="text-xs text-zinc-500 mt-0.5 line-clamp-2">{n.message}</div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+              <Link
+                to="/tutor"
+                className="w-10 h-10 rounded-xl purple-btn text-white flex items-center justify-center shadow-md shadow-violet-500/25 hover:opacity-95 transition-opacity"
+                title="AI Personal Tutor"
+              >
+                <MessageSquare className="w-4 h-4" />
+              </Link>
 
-            <Link
-              to="/profile"
-              className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-lg hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60"
-            >
-              <div className="w-7 h-7 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center">
-                {(user?.full_name || "S").slice(0, 2).toUpperCase()}
+              <div className="relative">
+                <button
+                  onClick={() => setNotifOpen((v) => !v)}
+                  className="w-10 h-10 rounded-xl purple-btn text-white flex items-center justify-center shadow-md shadow-violet-500/25 hover:opacity-95 transition-opacity relative"
+                  aria-label="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-3 z-50">
+                    <div className="font-bold text-xs px-2 pb-2 border-b border-slate-100 dark:border-slate-800 text-violet-700 dark:text-violet-300">
+                      Notifications
+                    </div>
+                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                      {notifications.length === 0 ? (
+                        <div className="p-4 text-xs text-slate-400 text-center">No notifications yet.</div>
+                      ) : (
+                        notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            onClick={() => markRead(n)}
+                            className={`w-full text-left p-2.5 hover:bg-[#F7F5FD] dark:hover:bg-slate-800/60 rounded-xl ${
+                              !n.is_read ? "bg-violet-50/50 dark:bg-violet-950/20" : ""
+                            }`}
+                          >
+                            <div className="text-xs font-semibold">{n.title}</div>
+                            <div className="text-xs text-slate-500 mt-0.5 line-clamp-2">{n.message}</div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
-              <span className="hidden sm:block text-xs font-semibold max-w-[110px] truncate">
-                {user?.full_name}
-              </span>
-            </Link>
-          </div>
-        </header>
-
-        <main className="flex-1 p-5 sm:p-7 lg:p-9 max-w-[1220px] w-full mx-auto">
-          <Outlet />
-        </main>
-      </div>
-
-      {/* Command Palette (Ctrl+K) */}
-      {cmdOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-start justify-center pt-24 p-4"
-          onClick={() => setCmdOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-zinc-200 dark:border-zinc-800">
-              <Search className="w-4 h-4 text-zinc-400" />
-              <input
-                autoFocus
-                value={cmdQuery}
-                onChange={(e) => setCmdQuery(e.target.value)}
-                placeholder="Type a page name..."
-                className="flex-1 bg-transparent text-sm focus:outline-none"
-              />
-              <span className="font-mono text-[10px] text-zinc-400">ESC</span>
             </div>
-            <div className="max-h-72 overflow-y-auto p-1.5">
-              {filteredPages.map((p) => {
-                const Icon = p.icon;
-                return (
-                  <button
-                    key={p.to}
-                    onClick={() => {
-                      navigate(p.to);
-                      setCmdOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <Icon className="w-4 h-4 text-zinc-400" />
-                    <span className="font-medium">{p.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          </header>
+
+          <main className="flex-1">
+            <Outlet />
+          </main>
         </div>
-      )}
+      </div>
     </div>
   );
 }
