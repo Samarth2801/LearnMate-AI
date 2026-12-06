@@ -1,101 +1,103 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Calendar,
-  CheckCircle2,
-  FileUp,
-  GraduationCap,
-  Layers,
-  Moon,
-  Sparkles,
-  Sun,
-  Target,
-} from "lucide-react";
+import { ArrowRight, Check, FileText, Map, MessageSquareText, Moon, Sun } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 
-const FEATURES = [
+const PREVIEW_TABS = [
   {
-    icon: FileUp,
-    title: "Smart Study Material Upload",
-    desc: "Upload PDFs, DOCX, PPTX, TXT, and images. Automatic page-indexed text extraction & chunking.",
+    id: "syllabus",
+    label: "1. Syllabus Breakdown",
+    icon: FileText,
+    title: "CS201 · Data Structures & Algorithms",
+    meta: "Extracted from dsa_syllabus.pdf · 4 Units · 18h est.",
+    items: [
+      { tag: "Unit 1 · Easy", name: "Asymptotic Analysis & Recurrence Relations", sub: "Big-O, Theta, Master Theorem" },
+      { tag: "Unit 2 · Medium", name: "Binary Search Trees & AVL Rotations", sub: "Traversals, LL/RR/LR Balancing" },
+      { tag: "Unit 3 · Hard", name: "Shortest Path & Topological Sort", sub: "Dijkstra, Bellman-Ford, DAGs" },
+    ],
   },
   {
-    icon: BookOpen,
-    title: "AI Syllabus Analyzer",
-    desc: "Extracts units, chapters, subtopics, dependencies, and difficulty—editable before planning.",
+    id: "roadmap",
+    label: "2. Day-Wise Roadmap",
+    icon: Map,
+    title: "2.5h / day · Target Exam: May 28",
+    meta: "Ordered by prerequisites · Revision every 3 topics",
+    items: [
+      { tag: "Day 1 · 90m", name: "Study: Asymptotic Analysis", sub: "Objective: Compare O(n log n) vs O(n²) bounds" },
+      { tag: "Day 2 · 60m", name: "Practice: Linked Lists & Stacks", sub: "5 timed MCQs + pointer dry-runs" },
+      { tag: "Day 3 · 45m", name: "Revision Checkpoint: Unit 1", sub: "Spaced-repetition flashcards + quick test" },
+    ],
   },
   {
-    icon: Calendar,
-    title: "Personalized Learning Roadmap",
-    desc: "Day-wise schedule tailored to your exam date, daily hours, and knowledge level with rescheduling.",
-  },
-  {
-    icon: Bot,
-    title: "RAG-Grounded AI Tutor",
-    desc: "Ask questions in English or Hindi with exact source document and page number citations.",
-  },
-  {
-    icon: Target,
-    title: "Quizzes, Weekly Tests & Weak Topics",
-    desc: "Auto-graded practice, scheduled weekly tests, and personalized weak-topic remediation plans.",
-  },
-  {
-    icon: Layers,
-    title: "Spaced-Repetition Flashcards",
-    desc: "Auto-generated recall cards with Easy/Medium/Difficult SM-2 review scheduling & analytics.",
+    id: "tutor",
+    label: "3. Cited AI Tutor",
+    icon: MessageSquareText,
+    title: "Q: Why does Dijkstra fail on negative edge weights?",
+    meta: "English / हिंदी · Grounded in uploaded notes only",
+    items: [
+      {
+        tag: "trees_notes.pdf · p.14",
+        name: "Greedy finalization assumes non-negative edges",
+        sub: "Once a vertex is popped from the min-heap, later negative edges cannot lower its finalized distance.",
+      },
+      {
+        tag: "Guardrail",
+        name: "Zero hallucination policy",
+        sub: "If an answer isn't in your uploaded syllabus or notes, LearnMate tells you directly.",
+      },
+    ],
   },
 ];
 
 export default function LandingPage() {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [activeTab, setActiveTab] = useState("syllabus");
+
+  const currentPreview = PREVIEW_TABS.find((t) => t.id === activeTab) || PREVIEW_TABS[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/70 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 dark:bg-[#09090B]/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
-              <GraduationCap className="w-5 h-5" />
+            <div className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-serif text-base italic font-bold">
+              L
             </div>
-            <span className="font-bold text-lg tracking-tight">LearnMate AI</span>
+            <span className="font-bold text-[15px] tracking-[-0.02em]">LearnMate</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               aria-label="Toggle theme"
             >
-              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-600" />}
             </button>
             {user ? (
               <Link
                 to="/dashboard"
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold shadow-sm hover:opacity-95 flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5 hover:opacity-90"
               >
-                <span>Open Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Open Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-zinc-800"
                 >
-                  Log In
+                  Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold shadow-md shadow-indigo-500/25 hover:opacity-95"
+                  className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90"
                 >
-                  Get Started Free
+                  Start free
                 </Link>
               </>
             )}
@@ -103,117 +105,141 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden py-16 sm:py-24 px-4 sm:px-6">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-100/70 via-transparent to-transparent dark:from-indigo-950/50" />
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI-Powered Personal Learning Platform</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
-            Your Syllabus. Your Pace.{" "}
-            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 bg-clip-text text-transparent">
-              Your Personal AI Tutor.
-            </span>
-          </h1>
-
-          <p className="mt-6 text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
-            Upload your syllabus, lecture slides, PDFs, and class notes. LearnMate AI builds a custom day-by-day
-            roadmap, answers questions directly from your material in English or Hindi, generates weekly tests, and
-            pinpoints weak topics before exam day.
-          </p>
-
-          <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-            <Link
-              to={user ? "/dashboard" : "/register"}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:opacity-95 flex items-center justify-center gap-2"
-            >
-              <span>{user ? "Go to My Dashboard" : "Start Learning Smarter"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              Student Sign In
-            </Link>
-          </div>
-
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> School, College &amp; Competitive Exams
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Source-Cited RAG Answers
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> English &amp; Hindi Support
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Workflow Strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">
-            End-to-End Learning Pipeline
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 text-center">
-            {[
-              "1. Upload Materials",
-              "2. Syllabus Breakdown",
-              "3. Custom Roadmap",
-              "4. Cited AI Tutor",
-              "5. Quizzes & Tests",
-              "6. Weak Topic Mastery",
-            ].map((step) => (
-              <div
-                key={step}
-                className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 px-3 py-3 text-xs font-semibold"
-              >
-                {step}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 pb-20">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {FEATURES.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div
-                key={f.title}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 hover:shadow-lg hover:border-indigo-300 dark:hover:border-indigo-700 transition-all"
-              >
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500/15 to-cyan-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-bold text-lg">{f.title}</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">{f.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-14 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 p-8 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-indigo-500/20">
-          <div>
-            <div className="flex items-center gap-2 text-indigo-100 text-xs font-semibold uppercase tracking-wider">
-              <BarChart3 className="w-4 h-4" /> Built for Real Academic Progress
+      {/* Editorial Hero */}
+      <section className="max-w-6xl mx-auto px-5 pt-14 sm:pt-20 pb-16">
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6">
+            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400 mb-4">
+              Your Syllabus · Your Pace · Your Tutor
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold mt-2">Ready to turn your syllabus into an actionable plan?</h2>
+            <h1 className="text-4xl sm:text-[52px] font-bold tracking-[-0.03em] leading-[1.06] text-zinc-950 dark:text-zinc-50">
+              Turn messy course notes into a{" "}
+              <span className="font-serif italic font-normal text-blue-600 dark:text-blue-400">
+                calm, daily study plan.
+              </span>
+            </h1>
+            <p className="mt-5 text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-lg">
+              Upload your PDFs, slides, and syllabus. LearnMate breaks down every unit, schedules topics before your
+              exam date, tutors you in English or Hindi with page citations, and tracks weak areas automatically.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                to={user ? "/dashboard" : "/register"}
+                className="px-6 py-3 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-semibold hover:opacity-90 flex items-center gap-2"
+              >
+                <span>{user ? "Go to Overview" : "Create your study studio"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/login"
+                className="px-5 py-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800"
+              >
+                Sign in
+              </Link>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80 grid grid-cols-3 gap-4 text-xs">
+              <div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">PDF · DOCX · PPTX</div>
+                <div className="text-zinc-500 mt-0.5">Page-indexed parsing</div>
+              </div>
+              <div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">English &amp; हिंदी</div>
+                <div className="text-zinc-500 mt-0.5">Grounded RAG tutor</div>
+              </div>
+              <div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100">SM-2 + Weekly Tests</div>
+                <div className="text-zinc-500 mt-0.5">Weak-topic remediation</div>
+              </div>
+            </div>
           </div>
-          <Link
-            to={user ? "/dashboard" : "/register"}
-            className="px-6 py-3 rounded-2xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 shrink-0"
-          >
-            Create Student Account →
-          </Link>
+
+          {/* Interactive Product Preview */}
+          <div className="lg:col-span-6">
+            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_12px_40px_-15px_rgba(0,0,0,0.08)] overflow-hidden">
+              <div className="px-3 py-2.5 bg-[#F4F3EF] dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-1.5 overflow-x-auto">
+                {PREVIEW_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = tab.id === activeTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                        active
+                          ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border border-zinc-200/80 dark:border-zinc-700"
+                          : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-2 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                  <div>
+                    <div className="font-bold text-sm">{currentPreview.title}</div>
+                    <div className="text-xs text-zinc-500 mt-0.5">{currentPreview.meta}</div>
+                  </div>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold">
+                    LIVE FLOW
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-2.5">
+                  {currentPreview.items.map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#FAF9F6] dark:bg-zinc-950/50 p-3.5"
+                    >
+                      <div className="font-mono text-[10px] text-blue-600 dark:text-blue-400 font-semibold">
+                        {item.tag}
+                      </div>
+                      <div className="font-semibold text-sm mt-1">{item.name}</div>
+                      <div className="text-xs text-zinc-500 mt-0.5">{item.sub}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial Bento Capabilities */}
+      <section className="max-w-6xl mx-auto px-5 pb-20">
+        <div className="grid md:grid-cols-3 gap-5">
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+            <div className="font-mono text-xs text-zinc-400 mb-3">01 / INGESTION</div>
+            <h3 className="font-bold text-base">Your real files, never generic fluff</h3>
+            <p className="text-sm text-zinc-500 mt-2 leading-relaxed">
+              Every syllabus breakdown, quiz question, and tutor answer is grounded directly in the PDFs, DOCX notes,
+              and slides you upload.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+            <div className="font-mono text-xs text-zinc-400 mb-3">02 / EXECUTION</div>
+            <h3 className="font-bold text-base">Adaptive daily pacing &amp; weekly tests</h3>
+            <p className="text-sm text-zinc-500 mt-2 leading-relaxed">
+              Reschedule missed days without losing momentum, review spaced flashcards, and take weekly tests built from
+              topics you studied that week.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+            <div className="font-mono text-xs text-zinc-400 mb-3">03 / MASTERY</div>
+            <h3 className="font-bold text-base">Catch weak topics before exam day</h3>
+            <p className="text-sm text-zinc-500 mt-2 leading-relaxed">
+              Repeated mistakes and low-accuracy topics automatically surface with targeted revision notes and one-click
+              retests.
+            </p>
+            <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <Check className="w-3.5 h-3.5" /> Built for school, college &amp; competitive prep
+            </div>
+          </div>
         </div>
       </section>
     </div>

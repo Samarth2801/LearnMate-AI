@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Calendar as CalendarIcon, CheckCircle2, Clock, List, Loader2, Sparkles } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, Circle, Clock, List, Loader2, Sparkles } from "lucide-react";
 import { apiRequest } from "../api/client";
 import AiModeBanner from "../components/AiModeBanner";
 import PageHeader from "../components/PageHeader";
@@ -103,22 +103,23 @@ export default function RoadmapPage() {
       <AiModeBanner />
 
       <PageHeader
-        title="Personalized Learning Roadmap"
-        subtitle="Dependency-aware day-by-day study schedule tailored to your syllabus, hours, and exam date."
+        eyebrow="Schedule"
+        title="Learning Roadmap"
+        subtitle="Dependency-ordered daily study schedule calibrated to your exam date and pace."
         action={
-          <div className="flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1">
+          <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0.5">
             <button
               onClick={() => setViewMode("timeline")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-                viewMode === "timeline" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 ${
+                viewMode === "timeline" ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900" : "text-zinc-500"
               }`}
             >
               <List className="w-3.5 h-3.5" /> Timeline
             </button>
             <button
               onClick={() => setViewMode("calendar")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
-                viewMode === "calendar" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 ${
+                viewMode === "calendar" ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900" : "text-zinc-500"
               }`}
             >
               <CalendarIcon className="w-3.5 h-3.5" /> Calendar
@@ -128,22 +129,21 @@ export default function RoadmapPage() {
       />
 
       {error && (
-        <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700 dark:text-rose-300">
+        <div className="mb-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
-      {/* Generator Card */}
       <form
         onSubmit={handleGenerate}
-        className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 mb-6 grid sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end"
+        className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 mb-6 grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-end"
       >
         <div>
-          <label className="block text-xs font-semibold mb-1.5">Subject Scope</label>
+          <label className="block text-xs font-semibold mb-1">Subject Scope</label>
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
           >
             <option value="">All Analyzed Subjects</option>
             {subjects.map((s) => (
@@ -154,7 +154,7 @@ export default function RoadmapPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold mb-1.5">Daily Study Hours</label>
+          <label className="block text-xs font-semibold mb-1">Daily Hours</label>
           <input
             type="number"
             min={0.5}
@@ -162,61 +162,61 @@ export default function RoadmapPage() {
             step={0.5}
             value={dailyHours}
             onChange={(e) => setDailyHours(Number(e.target.value))}
-            className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold mb-1.5">Exam Date (optional)</label>
+          <label className="block text-xs font-semibold mb-1">Exam Date</label>
           <input
             type="date"
             value={examDate}
             onChange={(e) => setExamDate(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold mb-1.5">Current Level</label>
+          <label className="block text-xs font-semibold mb-1">Knowledge Level</label>
           <select
             value={knowledgeLevel}
             onChange={(e) => setKnowledgeLevel(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
           >
-            <option value="beginner">Beginner (extra time)</option>
+            <option value="beginner">Beginner (+time)</option>
             <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced (accelerated)</option>
+            <option value="advanced">Advanced (fast)</option>
           </select>
         </div>
         <button
           type="submit"
           disabled={generating}
-          className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold text-sm disabled:opacity-60 flex items-center justify-center gap-2"
+          className="py-2 px-4 rounded-lg bg-blue-600 text-white font-semibold text-xs disabled:opacity-60 flex items-center justify-center gap-2 hover:bg-blue-700"
         >
           {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          <span>{generating ? "Planning..." : "Generate Roadmap"}</span>
+          <span>{generating ? "Planning..." : "Generate Plan"}</span>
         </button>
       </form>
 
       {!activeRoadmap ? (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-500">
-          No roadmap generated yet. Analyze a syllabus first, then click <strong>Generate Roadmap</strong> above!
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-10 text-center text-xs text-zinc-500">
+          No roadmap yet. Analyze a syllabus first, then click <strong>Generate Plan</strong> above.
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-5">
+          <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-bold text-lg">{activeRoadmap.title}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">{activeRoadmap.summary}</p>
+              <h2 className="font-bold text-base">{activeRoadmap.title}</h2>
+              <p className="text-xs text-zinc-500 mt-0.5">{activeRoadmap.summary}</p>
             </div>
-            <div className="flex items-center gap-4 text-xs">
+            <div className="flex items-center gap-5 text-xs tabular">
               <div className="text-right">
-                <div className="font-bold text-base text-indigo-600">
+                <div className="font-bold text-base text-blue-600">
                   {completedCount}/{totalCount}
                 </div>
-                <div className="text-slate-500">Tasks Done</div>
+                <div className="text-zinc-500">Tasks done</div>
               </div>
               <div className="text-right">
                 <div className="font-bold text-base">{activeRoadmap.total_days} days</div>
-                <div className="text-slate-500">{activeRoadmap.total_estimated_hours}h total</div>
+                <div className="text-zinc-500">{activeRoadmap.total_estimated_hours}h total</div>
               </div>
             </div>
           </div>
@@ -226,25 +226,25 @@ export default function RoadmapPage() {
               {groupedByDate.map(([dateStr, tasks]) => (
                 <div
                   key={dateStr}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"
+                  className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5"
                 >
-                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
-                    <span className="font-bold text-sm text-indigo-600 dark:text-indigo-400">
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-zinc-100 dark:border-zinc-800">
+                    <span className="font-bold text-xs uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
                       {new Date(dateStr + "T00:00:00").toDateString()}
                     </span>
-                    <span className="text-xs text-slate-500">
-                      {tasks.reduce((acc, t) => acc + t.estimated_minutes, 0)} min planned
+                    <span className="font-mono text-[11px] text-zinc-400 tabular">
+                      {tasks.reduce((acc, t) => acc + t.estimated_minutes, 0)} min
                     </span>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {tasks.map((t) => (
                       <div
                         key={t.id}
-                        className={`rounded-xl border p-4 transition-all ${
+                        className={`rounded-lg border p-3.5 transition-colors ${
                           t.status === "completed"
-                            ? "border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/15 dark:border-emerald-900"
-                            : "border-slate-200 dark:border-slate-800"
+                            ? "border-emerald-200/80 bg-emerald-50/40 dark:bg-emerald-950/15 dark:border-emerald-900"
+                            : "border-zinc-200/80 dark:border-zinc-800"
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -252,41 +252,43 @@ export default function RoadmapPage() {
                             <button
                               onClick={() => toggleTask(t)}
                               className={`mt-0.5 ${
-                                t.status === "completed"
-                                  ? "text-emerald-500"
-                                  : "text-slate-300 hover:text-indigo-500"
+                                t.status === "completed" ? "text-emerald-600" : "text-zinc-300 hover:text-blue-600"
                               }`}
                             >
-                              <CheckCircle2 className="w-5 h-5" />
+                              {t.status === "completed" ? (
+                                <CheckCircle2 className="w-4 h-4" />
+                              ) : (
+                                <Circle className="w-4 h-4" />
+                              )}
                             </button>
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold uppercase">
+                                <span className="font-mono px-1.5 py-0.5 rounded bg-[#F4F3EF] dark:bg-zinc-800 text-[10px] font-semibold uppercase">
                                   {t.task_type}
                                 </span>
-                                <span className="text-xs text-slate-500 flex items-center gap-1">
-                                  <Clock className="w-3 h-3" /> {t.estimated_minutes} min
+                                <span className="font-mono text-[11px] text-zinc-500 flex items-center gap-1 tabular">
+                                  <Clock className="w-3 h-3" /> {t.estimated_minutes}m
                                 </span>
                                 {t.dependencies_note && (
-                                  <span className="text-[11px] text-slate-400">{t.dependencies_note}</span>
+                                  <span className="text-[11px] text-zinc-400">{t.dependencies_note}</span>
                                 )}
                               </div>
                               <h3
-                                className={`font-bold text-sm mt-1 ${
-                                  t.status === "completed" ? "line-through text-slate-400" : ""
+                                className={`font-semibold text-sm mt-1 ${
+                                  t.status === "completed" ? "line-through text-zinc-400" : ""
                                 }`}
                               >
                                 {t.title}
                               </h3>
                               {t.learning_objectives.length > 0 && (
-                                <ul className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 list-disc list-inside space-y-0.5">
+                                <ul className="mt-1.5 text-xs text-zinc-500 list-disc list-inside space-y-0.5">
                                   {t.learning_objectives.map((o, idx) => (
                                     <li key={idx}>{o}</li>
                                   ))}
                                 </ul>
                               )}
                               {t.practice_activities.length > 0 && (
-                                <div className="mt-1.5 text-[11px] text-slate-500">
+                                <div className="mt-1.5 text-[11px] text-zinc-500">
                                   <strong>Practice:</strong> {t.practice_activities.join(" · ")}
                                 </div>
                               )}
@@ -301,11 +303,11 @@ export default function RoadmapPage() {
                                 onChange={(e) =>
                                   setRescheduleDates((prev) => ({ ...prev, [t.id]: e.target.value }))
                                 }
-                                className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                                className="px-2 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
                               />
                               <button
                                 onClick={() => rescheduleTask(t)}
-                                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold"
+                                className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold"
                               >
                                 Move
                               </button>
@@ -323,22 +325,22 @@ export default function RoadmapPage() {
               {groupedByDate.map(([dateStr, tasks]) => (
                 <div
                   key={dateStr}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4"
+                  className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4"
                 >
-                  <div className="font-bold text-xs text-indigo-600 mb-3">{dateStr}</div>
+                  <div className="font-mono font-bold text-xs text-zinc-500 mb-3">{dateStr}</div>
                   <div className="space-y-2">
                     {tasks.map((t) => (
                       <button
                         key={t.id}
                         onClick={() => toggleTask(t)}
-                        className={`w-full text-left p-2.5 rounded-xl border text-xs transition-all ${
+                        className={`w-full text-left p-2.5 rounded-lg border text-xs transition-colors ${
                           t.status === "completed"
-                            ? "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 line-through text-slate-400"
-                            : "border-slate-200 dark:border-slate-800 hover:border-indigo-400"
+                            ? "border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/15 line-through text-zinc-400"
+                            : "border-zinc-200 dark:border-zinc-800 hover:border-blue-500"
                         }`}
                       >
                         <div className="font-semibold">{t.title}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 capitalize">
+                        <div className="text-[11px] text-zinc-500 mt-0.5 capitalize tabular">
                           {t.task_type} · {t.estimated_minutes}m
                         </div>
                       </button>

@@ -59,65 +59,65 @@ export default function QuizRunner({ quiz, onCompleted, onCancel }: Props) {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4 sticky top-20 z-10 shadow-sm">
+    <div className="space-y-4">
+      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-10 shadow-sm">
         <div>
-          <h2 className="font-bold text-lg">{quiz.title}</h2>
-          <div className="text-xs text-slate-500">
+          <h2 className="font-bold text-base">{quiz.title}</h2>
+          <div className="text-xs text-zinc-500 tabular">
             {quiz.total_questions} questions · {quiz.duration_minutes} min limit
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center gap-1.5">
-            <Clock className="w-4 h-4" />
+        <div className="flex items-center gap-2.5">
+          <div className="font-mono px-3 py-1.5 rounded-lg bg-[#F4F3EF] dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold text-xs flex items-center gap-1.5 tabular">
+            <Clock className="w-3.5 h-3.5 text-blue-600" />
             <span>
               {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
             </span>
           </div>
           <button
             onClick={onCancel}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold"
           >
             Exit
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60"
+            className="px-4 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60"
           >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-            <span>Submit Quiz</span>
+            {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+            <span>Submit</span>
           </button>
         </div>
       </div>
 
-      {error && <div className="rounded-xl bg-rose-50 text-rose-700 p-3 text-xs">{error}</div>}
+      {error && <div className="rounded-lg bg-rose-50 text-rose-700 p-3 text-xs">{error}</div>}
 
       <div className="space-y-4">
         {quiz.questions.map((q, idx) => (
           <div
             key={q.id}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6"
+            className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5"
           >
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-              <span className="font-bold text-indigo-600">
-                Question {idx + 1} · {q.question_type.replace("_", " ").toUpperCase()}
+            <div className="flex items-center justify-between text-[11px] text-zinc-400 mb-2 font-mono">
+              <span className="font-bold text-blue-600 dark:text-blue-400">
+                Q{idx + 1} · {q.question_type.replace("_", " ").toUpperCase()}
               </span>
               <span>
                 {q.difficulty} · {q.points} pt(s)
               </span>
             </div>
-            <p className="font-semibold text-sm mb-4">{q.question_text}</p>
+            <p className="font-semibold text-sm mb-3.5">{q.question_text}</p>
 
             {(q.question_type === "mcq" || q.question_type === "true_false") && q.options && (
               <div className="space-y-2">
                 {q.options.map((opt) => (
                   <label
                     key={opt}
-                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer text-sm transition-all ${
+                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer text-sm transition-colors ${
                       answers[q.id] === opt
-                        ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40"
-                        : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                        ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/30"
+                        : "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
                     }`}
                   >
                     <input
@@ -125,7 +125,7 @@ export default function QuizRunner({ quiz, onCompleted, onCancel }: Props) {
                       name={q.id}
                       checked={answers[q.id] === opt}
                       onChange={() => setAnswers((p) => ({ ...p, [q.id]: opt }))}
-                      className="accent-indigo-600"
+                      className="accent-blue-600"
                     />
                     <span>{opt}</span>
                   </label>
@@ -140,17 +140,17 @@ export default function QuizRunner({ quiz, onCompleted, onCancel }: Props) {
                   return (
                     <label
                       key={opt}
-                      className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer text-sm transition-all ${
+                      className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer text-sm transition-colors ${
                         selected
-                          ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40"
-                          : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                          ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/30"
+                          : "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={selected}
                         onChange={() => toggleMulti(q.id, opt)}
-                        className="accent-indigo-600"
+                        className="accent-blue-600"
                       />
                       <span>{opt}</span>
                     </label>
@@ -165,7 +165,7 @@ export default function QuizRunner({ quiz, onCompleted, onCancel }: Props) {
                 value={(answers[q.id] as string) || ""}
                 onChange={(e) => setAnswers((p) => ({ ...p, [q.id]: e.target.value }))}
                 placeholder="Write a concise answer mentioning the key concepts..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
               />
             )}
           </div>

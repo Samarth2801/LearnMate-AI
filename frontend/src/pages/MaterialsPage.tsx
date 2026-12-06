@@ -1,15 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  CheckCircle2,
-  Eye,
-  FileText,
-  FolderUp,
-  Loader2,
-  RefreshCw,
-  Trash2,
-  UploadCloud,
-  X,
-} from "lucide-react";
+import { CheckCircle2, Eye, FileText, FolderOpen, Loader2, RefreshCw, Trash2, UploadCloud, X } from "lucide-react";
 import { apiRequest, getToken } from "../api/client";
 import PageHeader from "../components/PageHeader";
 import type { StudyDocument, Subject } from "../types";
@@ -126,27 +116,27 @@ export default function MaterialsPage() {
   return (
     <div>
       <PageHeader
-        title="Upload Study Materials"
-        subtitle="Upload PDF, DOCX, PPT/PPTX, TXT, or JPG/PNG notes. Text is automatically extracted and indexed for RAG."
+        eyebrow="Library"
+        title="Study Materials"
+        subtitle="Upload PDF, DOCX, PPT/PPTX, TXT, or JPG/PNG files. Every page is extracted and indexed for search."
       />
 
       {error && (
-        <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700 dark:text-rose-300">
+        <div className="mb-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
-      {/* Upload Box */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 mb-6">
+      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 mb-6">
         <div className="grid sm:grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="block text-xs font-semibold mb-1.5">Associate with Subject</label>
+            <label className="block text-xs font-semibold mb-1">Subject</label>
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
             >
-              <option value="">Unassigned (General)</option>
+              <option value="">General (Unassigned)</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -155,11 +145,11 @@ export default function MaterialsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1.5">Material Type</label>
+            <label className="block text-xs font-semibold mb-1">Document Type</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-sm"
             >
               <option value="syllabus">Academic Syllabus</option>
               <option value="notes">Class Notes / Slides / Book</option>
@@ -180,10 +170,10 @@ export default function MaterialsPage() {
             handleUploadFiles(e.dataTransfer.files);
           }}
           onClick={() => fileInputRef.current?.click()}
-          className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition-all ${
+          className={`cursor-pointer rounded-xl border border-dashed p-8 text-center transition-colors ${
             dragging
-              ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30"
-              : "border-slate-300 dark:border-slate-700 hover:border-indigo-400"
+              ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20"
+              : "border-zinc-300 dark:border-zinc-700 hover:border-zinc-400"
           }`}
         >
           <input
@@ -203,33 +193,30 @@ export default function MaterialsPage() {
           />
 
           {uploading ? (
-            <div className="flex flex-col items-center gap-2 text-indigo-600">
-              <Loader2 className="w-8 h-8 animate-spin" />
-              <span className="text-sm font-semibold">Uploading, extracting text, and indexing chunks...</span>
+            <div className="flex flex-col items-center gap-2 text-zinc-600 dark:text-zinc-300">
+              <Loader2 className="w-7 h-7 animate-spin" />
+              <span className="text-xs font-semibold">Extracting text and indexing vector chunks...</span>
             </div>
           ) : (
             <>
-              <UploadCloud className="w-10 h-10 text-indigo-500 mx-auto mb-2.5" />
-              <div className="font-semibold text-sm">Drag &amp; drop files here, or click to browse</div>
-              <div className="text-xs text-slate-500 mt-1">
-                Supports multiple files: PDF, DOCX, PPT/PPTX, TXT, JPG, PNG (up to 25MB each)
-              </div>
+              <UploadCloud className="w-8 h-8 text-zinc-400 mx-auto mb-2" />
+              <div className="font-semibold text-sm">Drop files here or click to select</div>
+              <div className="text-xs text-zinc-400 mt-1">PDF, DOCX, PPT, PPTX, TXT, JPG, PNG · up to 25MB each</div>
             </>
           )}
         </div>
       </div>
 
-      {/* Document List */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6">
+      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h2 className="font-bold text-base flex items-center gap-2">
-            <FolderUp className="w-4 h-4 text-indigo-500" />
+          <h2 className="font-bold text-sm flex items-center gap-2">
+            <FolderOpen className="w-4 h-4 text-zinc-500" />
             Uploaded Files ({docs.length})
           </h2>
           <select
             value={filterSubject}
             onChange={(e) => setFilterSubject(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+            className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
           >
             <option value="">All Subjects</option>
             {subjects.map((s) => (
@@ -241,39 +228,36 @@ export default function MaterialsPage() {
         </div>
 
         {loading ? (
-          <div className="py-10 flex justify-center text-indigo-600">
+          <div className="py-10 flex justify-center text-zinc-500">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
         ) : docs.length === 0 ? (
-          <p className="text-sm text-slate-500 py-8 text-center">No study materials uploaded yet.</p>
+          <p className="text-xs text-zinc-500 py-8 text-center">No files uploaded yet.</p>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-zinc-100 dark:divide-zinc-800 border border-zinc-200/80 dark:border-zinc-800 rounded-lg">
             {docs.map((doc) => (
-              <div
-                key={doc.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
+              <div key={doc.id} className="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <FileText className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <FileText className="w-4 h-4 text-zinc-400 shrink-0" />
                     <span className="font-semibold text-sm truncate">{doc.original_filename}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase">
+                    <span className="font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] uppercase">
                       {doc.file_type}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-[10px] font-semibold capitalize">
+                    <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-semibold capitalize">
                       {doc.doc_category}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 ${
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold flex items-center gap-1 ${
                         doc.extraction_status === "completed"
                           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
                           : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
                       }`}
                     >
-                      <CheckCircle2 className="w-3 h-3" /> {doc.extraction_status} ({doc.chunk_count} chunks)
+                      <CheckCircle2 className="w-3 h-3" /> {doc.chunk_count} chunks
                     </span>
                   </div>
-                  <div className="text-xs text-slate-500 mt-1">
+                  <div className="text-[11px] text-zinc-400 mt-1 tabular">
                     {doc.page_count} page(s) · {(doc.file_size_bytes / 1024).toFixed(1)} KB
                     {doc.extraction_error && <span className="text-amber-600 ml-2">· {doc.extraction_error}</span>}
                   </div>
@@ -283,8 +267,7 @@ export default function MaterialsPage() {
                   <select
                     value={doc.subject_id || ""}
                     onChange={(e) => handleAssociateSubject(doc.id, e.target.value)}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
-                    aria-label="Associate subject"
+                    className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
                   >
                     <option value="">Unassigned</option>
                     {subjects.map((s) => (
@@ -296,7 +279,7 @@ export default function MaterialsPage() {
 
                   <button
                     onClick={() => openPreview(doc)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium flex items-center gap-1"
                   >
                     <Eye className="w-3.5 h-3.5" /> Preview
                   </button>
@@ -305,13 +288,13 @@ export default function MaterialsPage() {
                       setReplacingId(doc.id);
                       replaceInputRef.current?.click();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium flex items-center gap-1"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> Replace
                   </button>
                   <button
                     onClick={() => handleDelete(doc.id)}
-                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                     title="Delete file"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -323,40 +306,27 @@ export default function MaterialsPage() {
         )}
       </div>
 
-      {/* File Preview Modal */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
-            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+            <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base">{previewDoc.original_filename}</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="font-bold text-sm">{previewDoc.original_filename}</h3>
+                <p className="text-xs text-zinc-500 tabular">
                   {previewDoc.page_count} page(s) · {previewDoc.chunk_count} indexed chunks
                 </p>
               </div>
-              <button
-                onClick={() => setPreviewDoc(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={() => setPreviewDoc(null)} className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto space-y-4">
+            <div className="p-5 overflow-y-auto space-y-4">
               {previewImageUrl && (
-                <img
-                  src={previewImageUrl}
-                  alt={previewDoc.original_filename}
-                  className="max-h-72 rounded-xl border border-slate-200 mx-auto"
-                />
+                <img src={previewImageUrl} alt={previewDoc.original_filename} className="max-h-72 rounded-lg border mx-auto" />
               )}
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                  Extracted Text Content
-                </div>
-                <pre className="whitespace-pre-wrap text-xs bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700 font-sans leading-relaxed">
-                  {previewDoc.extracted_text || previewDoc.extraction_error || "No extracted text."}
-                </pre>
-              </div>
+              <pre className="whitespace-pre-wrap text-xs bg-[#FAF9F6] dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700 font-sans leading-relaxed">
+                {previewDoc.extracted_text || previewDoc.extraction_error || "No extracted text."}
+              </pre>
             </div>
           </div>
         </div>

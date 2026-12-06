@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CalendarCheck2, Clock, Loader2, Play, Sparkles } from "lucide-react";
+import { CalendarCheck, Clock, Loader2, Play, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/client";
 import PageHeader from "../components/PageHeader";
@@ -24,7 +24,6 @@ export default function WeeklyTestsPage() {
   const [scheduler, setScheduler] = useState<SchedulerInfo | null>(null);
   const [subjectId, setSubjectId] = useState("");
   const [duration, setDuration] = useState(30);
-  const [questionCount, setQuestionCount] = useState(10);
   const [activeQuiz, setActiveQuiz] = useState<Quiz | null>(null);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +54,7 @@ export default function WeeklyTestsPage() {
         body: JSON.stringify({
           subject_id: subjectId || null,
           quiz_type: "weekly_test",
-          question_count: questionCount,
+          question_count: 10,
           duration_minutes: duration,
         }),
       });
@@ -81,25 +80,26 @@ export default function WeeklyTestsPage() {
   return (
     <div>
       <PageHeader
-        title="Weekly Comprehensive Tests"
-        subtitle="Assesses topics studied over the past 7 days. Automatic APScheduler generation or manual on-demand generation."
+        eyebrow="Weekly Checkpoint"
+        title="Weekly Tests"
+        subtitle="Comprehensive assessments from topics studied over the past 7 days via APScheduler or manual generation."
       />
 
       {scheduler && (
-        <div className="mb-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mb-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <CalendarCheck2 className="w-5 h-5 text-indigo-500 mt-0.5" />
+            <CalendarCheck className="w-4 h-4 text-blue-600 mt-0.5" />
             <div>
               <div className="font-bold text-sm">
-                Background Weekly Scheduler:{" "}
+                Weekly Scheduler:{" "}
                 <span className={scheduler.running ? "text-emerald-600" : "text-amber-600"}>
-                  {scheduler.running ? "Active (APScheduler running)" : "Disabled"}
+                  {scheduler.running ? "Active" : "Disabled"}
                 </span>
               </div>
-              <div className="text-xs text-slate-500 mt-0.5">
+              <div className="text-xs text-zinc-500 mt-0.5">
                 {scheduler.user_weekly_test_enabled
-                  ? `Scheduled every ${DAYS[scheduler.user_weekly_test_day] ?? "Sunday"} at ${scheduler.user_weekly_test_hour}:00 UTC.`
-                  : "Auto-generation paused in your Settings. Use manual generation below anytime."}
+                  ? `Runs every ${DAYS[scheduler.user_weekly_test_day] ?? "Sunday"} at ${scheduler.user_weekly_test_hour}:00 UTC.`
+                  : "Auto-generation paused in Settings."}
               </div>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function WeeklyTestsPage() {
             <select
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs"
             >
               <option value="">All Studied Subjects</option>
               {subjects.map((s) => (
@@ -123,59 +123,60 @@ export default function WeeklyTestsPage() {
               max={180}
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
-              className="w-20 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              className="w-16 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800 text-xs tabular"
               title="Duration in minutes"
             />
             <button
               onClick={handleManualGenerate}
               disabled={generating}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center gap-1.5"
             >
-              {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              <span>Generate Weekly Test Now</span>
+              {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+              <span>Generate Weekly Test</span>
             </button>
           </div>
         </div>
       )}
 
       {error && (
-        <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700">
+        <div className="mb-4 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 p-3 text-xs text-rose-700">
           {error}
         </div>
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tests.length === 0 ? (
-          <div className="col-span-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-500">
-            No weekly tests created yet. Click <strong>Generate Weekly Test Now</strong> above once your syllabus has
-            topics.
+          <div className="col-span-full rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-10 text-center text-xs text-zinc-500">
+            No weekly tests yet. Click <strong>Generate Weekly Test</strong> above once your syllabus has topics.
           </div>
         ) : (
           tests.map((test) => (
             <div
               key={test.id}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between"
+              className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                     {test.is_scheduled ? "Scheduled" : "Manual"}
                   </span>
-                  <span className="text-xs text-slate-400">{new Date(test.created_at).toLocaleDateString()}</span>
+                  <span className="font-mono text-[11px] text-zinc-400">
+                    {new Date(test.created_at).toLocaleDateString()}
+                  </span>
                 </div>
-                <h3 className="font-bold text-base mt-2">{test.title}</h3>
-                <div className="text-xs text-slate-500 mt-1 flex items-center gap-3">
-                  <span>{test.total_questions} questions</span>
+                <h3 className="font-bold text-sm mt-2.5">{test.title}</h3>
+                <div className="text-xs text-zinc-500 mt-1 flex items-center gap-3 tabular">
+                  <span>{test.total_questions} Qs</span>
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" /> {test.duration_minutes} min
+                    <Clock className="w-3 h-3" /> {test.duration_minutes}m
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setActiveQuiz(test)}
-                className="mt-4 w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-indigo-700"
+                className="mt-4 w-full py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90"
               >
-                <Play className="w-3.5 h-3.5" /> Take Weekly Test
+                <Play className="w-3.5 h-3.5" /> Start Test
               </button>
             </div>
           ))
